@@ -247,7 +247,7 @@ const PDFViewer: React.FC<PDFViewerProps> = ({ file, onTextSelect, onAddToNotes 
           </button>
         </div>
         
-        {viewMode === 'paged' && (
+        {viewMode === 'paged' && numPages > 0 && (
           <div className="page-navigation">
             <button
               onClick={() => setPageNumber(prev => Math.max(prev - 1, 1))}

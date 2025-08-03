@@ -241,11 +241,34 @@ html, body {
   gap: 1rem;
 }
 
+.page-navigation button {
+  padding: 0.5rem 1rem;
+  border: 1px solid #007bff;
+  border-radius: 4px;
+  background-color: #007bff;
+  color: white;
+  cursor: pointer;
+  font-size: 0.875rem;
+  min-width: 80px;
+}
+
+.page-navigation button:hover:not(:disabled) {
+  background-color: #0056b3;
+}
+
+.page-navigation button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  background-color: #6c757d;
+  border-color: #6c757d;
+}
+
 .page-navigation span {
   font-weight: 500;
   color: #333;
   min-width: 120px;
   text-align: center;
+  font-size: 0.875rem;
 }
 
 /* Continuous info */
@@ -298,7 +321,9 @@ html, body {
   border: 1px solid #ddd;
   border-radius: 4px;
   background-color: white;
+  color: #333;
   cursor: pointer;
+  font-size: 0.875rem;
 }
 
 .pdf-controls button:hover:not(:disabled) {
