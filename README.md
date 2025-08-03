@@ -8,8 +8,7 @@ A React-based web application that allows you to view PDF files and take notes w
 - **Multiple Input Methods**: Load PDFs from local files or web URLs
 - **Text Selection**: Right-click on selected text in the PDF to add it to your notes
 - **Markdown Notes**: Take notes using a markdown editor with syntax highlighting
-- **Auto-save**: Automatically saves notes to a markdown file with the same name as the PDF
-- **Manual Save**: Option to manually save notes at any time
+- **Download as Markdown**: Download your notes as a markdown file
 
 ## Getting Started
 
@@ -42,27 +41,6 @@ A React-based web application that allows you to view PDF files and take notes w
    - Or click the "Save Notes" button to save manually
    - Notes are saved as a `.md` file with the same name as your PDF
 
-## Technologies Used
-
-- **React**: Frontend framework
-- **TypeScript**: Type safety
-- **Vite**: Build tool and dev server
-- **react-pdf**: PDF viewing functionality
-- **Monaco Editor**: Code/markdown editor (same as VS Code)
-- **file-saver**: File download functionality
-
-## File Structure
-
-```
-src/
-├── components/
-│   ├── PDFViewer.tsx    # PDF display and text selection
-│   └── NotesPanel.tsx   # Notes editor and save functionality
-├── App.tsx              # Main application layout
-├── App.css              # Application styles
-└── main.tsx             # Application entry point
-```
-
 ## Notes
 
 - PDF text selection works best with text-based PDFs (not scanned images)
@@ -74,5 +52,4 @@ src/
 ## Example PDF URLs for Testing
 
 You can test the URL loading feature with these publicly available PDFs:
-- Sample PDF: `https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf`
-- Mozilla PDF.js test: `https://mozilla.github.io/pdf.js/web/compressed.tracemonkey-pldi-09.pdf`
+- Sample PDF: `https://arxiv.org/pdf/2506.02153`
