@@ -872,16 +872,43 @@ body.resizing {
   user-select: none !important;
 }
 
+body.resizing * {
+  pointer-events: none !important;
+}
+
+body.resizing .resize-handle {
+  pointer-events: auto !important;
+}
+
 /* Add transition for smooth resizing */
 .pdf-section,
 .notes-section {
-  transition: width 0.05s ease-out;
+  transition: width 0.1s ease-out;
 }
 
 /* Disable transitions during active resize for performance */
 .app-content.resizing .pdf-section,
 .app-content.resizing .notes-section {
   transition: none;
+}
+
+/* Prevent PDF from reacting during resize */
+body.resizing .react-pdf__Page {
+  transition: none !important;
+  transform: none !important;
+}
+
+body.resizing .pdf-content {
+  overflow: hidden;
+}
+
+/* Stabilize continuous view during resize */
+body.resizing .continuous-view {
+  pointer-events: none;
+}
+
+body.resizing .continuous-page {
+  transform: none !important;
 }
 
 /* Responsive behavior */

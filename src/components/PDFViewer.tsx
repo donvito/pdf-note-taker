@@ -22,6 +22,7 @@ const PDFViewer: React.FC<PDFViewerProps> = ({ file, onTextSelect, onAddToNotes 
   const [numPages, setNumPages] = useState<number>(0)
   const [pageNumber, setPageNumber] = useState<number>(1)
   const [pageWidth, setPageWidth] = useState<number>(800)
+  const [stablePageWidth, setStablePageWidth] = useState<number>(800)
   const [viewMode, setViewMode] = useState<'paged' | 'continuous'>('paged')
   const [contextMenu, setContextMenu] = useState<ContextMenuState>({
     visible: false,
@@ -45,6 +46,7 @@ const PDFViewer: React.FC<PDFViewerProps> = ({ file, onTextSelect, onAddToNotes 
     if (container) {
       const containerWidth = container.clientWidth - 40 // Account for padding
       setPageWidth(containerWidth)
+      setStablePageWidth(containerWidth)
     }
   }
 
@@ -145,25 +147,74 @@ const PDFViewer: React.FC<PDFViewerProps> = ({ file, onTextSelect, onAddToNotes 
     }
   }, [handleContextMenu, handleSelectionChange, handleMouseDown, pageNumber, file])
 
-  // Listen for window resize to adjust PDF width
+  // Listen for window resize to adjust PDF width with debouncing
   useEffect(() => {
+    let resizeTimeoutId: NodeJS.Timeout | null = null
+    let isResizing = false
+
     const handleResize = () => {
-      const container = document.querySelector('.pdf-content')
-      if (container) {
-        const containerWidth = container.clientWidth - 40
-        setPageWidth(containerWidth)
+      // Don't update during active resize to prevent jitter
+      if (document.body.classList.contains('resizing')) {
+        return
       }
+
+      if (resizeTimeoutId) {
+        clearTimeout(resizeTimeoutId)
+      }
+
+      resizeTimeoutId = setTimeout(() => {
+        const container = document.querySelector('.pdf-content')
+        if (container) {
+          const containerWidth = container.clientWidth - 40
+          setPageWidth(containerWidth)
+          // Update stable width only after resize is complete
+          setStablePageWidth(containerWidth)
+        }
+        isResizing = false
+      }, 150) // Debounce by 150ms
     }
 
+    const handleResizeStart = () => {
+      isResizing = true
+    }
+
+    const handleResizeEnd = () => {
+      setTimeout(() => {
+        if (!isResizing) {
+          handleResize()
+        }
+      }, 100)
+    }
+
+    // Listen to window resize
     window.addEventListener('resize', handleResize)
-    // Also trigger on sidebar resize
-    const observer = new ResizeObserver(handleResize)
+    
+    // Listen to resize handle events for smoother experience
+    document.addEventListener('mousedown', (e) => {
+      if ((e.target as HTMLElement).closest('.resize-handle')) {
+        handleResizeStart()
+      }
+    })
+    
+    document.addEventListener('mouseup', handleResizeEnd)
+
+    // Use ResizeObserver as fallback for other resize events
+    const observer = new ResizeObserver((entries) => {
+      // Only respond if not actively resizing
+      if (!document.body.classList.contains('resizing')) {
+        handleResize()
+      }
+    })
+    
     const pdfSection = document.querySelector('.pdf-section')
     if (pdfSection) {
       observer.observe(pdfSection)
     }
 
     return () => {
+      if (resizeTimeoutId) {
+        clearTimeout(resizeTimeoutId)
+      }
       window.removeEventListener('resize', handleResize)
       observer.disconnect()
     }
@@ -314,7 +365,7 @@ const PDFViewer: React.FC<PDFViewerProps> = ({ file, onTextSelect, onAddToNotes 
                     pageNumber={index + 1}
                     renderTextLayer={true}
                     renderAnnotationLayer={false}
-                    width={pageWidth}
+                    width={stablePageWidth}
                     onRenderError={(error) => {
                       console.error('Page render error:', error)
                     }}

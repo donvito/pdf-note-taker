@@ -41,7 +41,25 @@ function App() {
         }
       }
       
-      // Try to handle CORS issues by using a proxy for some common cases
+      // Handle CORS issues by using a proxy
+      const needsCorsProxy = (url: string) => {
+        // Check if URL likely needs CORS proxy
+        return url.includes('arxiv.org') || 
+               url.includes('acm.org') || 
+               url.includes('ieee.org') ||
+               url.includes('springer.com') ||
+               url.includes('nature.com') ||
+               url.includes('sciencedirect.com') ||
+               // Add other domains that typically block CORS
+               (!url.includes('drive.google.com') && !url.includes('dropbox.com'))
+      }
+      
+      if (needsCorsProxy(urlToLoad)) {
+        // Use CORS proxy for external PDFs
+        urlToLoad = `https://corsproxy.io/?${encodeURIComponent(urlToLoad)}`
+      }
+      
+      // Try to handle Google Drive links
       if (urlToLoad.includes('drive.google.com')) {
         // Convert Google Drive share links to direct download links
         const fileIdMatch = urlToLoad.match(/\/file\/d\/([a-zA-Z0-9-_]+)/)
@@ -96,11 +114,13 @@ function App() {
       document.addEventListener('mouseup', stopResize)
       document.body.style.cursor = 'col-resize'
       document.body.style.userSelect = 'none'
+      document.body.classList.add('resizing')
     } else {
       document.removeEventListener('mousemove', handleMouseMove)
       document.removeEventListener('mouseup', stopResize)
       document.body.style.cursor = ''
       document.body.style.userSelect = ''
+      document.body.classList.remove('resizing')
     }
 
     return () => {
@@ -108,6 +128,7 @@ function App() {
       document.removeEventListener('mouseup', stopResize)
       document.body.style.cursor = ''
       document.body.style.userSelect = ''
+      document.body.classList.remove('resizing')
     }
   }, [isResizing, handleMouseMove, stopResize])
 
@@ -132,11 +153,26 @@ function App() {
             <div className="url-input-container">
               <input
                 type="url"
-                placeholder="PDF URL (Note: arXiv has CORS restrictions - download and upload file instead)"
+                placeholder="PDF URL (e.g., arXiv, research papers, etc.)"
                 value={pdfUrl}
-                onChange={(e) => setPdfUrl(e.target.value)}
+                onChange={(e) => {
+                  console.log('URL input changed:', e.target.value)
+                  setPdfUrl(e.target.value)
+                }}
+                onPaste={(e) => {
+                  console.log('URL pasted:', e.clipboardData.getData('text'))
+                }}
                 onKeyPress={(e) => {
                   if (e.key === 'Enter') handleUrlLoad()
+                }}
+                style={{
+                  color: '#333',
+                  backgroundColor: 'white',
+                  border: '2px solid #ddd',
+                  borderRadius: '4px',
+                  padding: '8px 12px',
+                  fontSize: '14px',
+                  minWidth: '400px'
                 }}
               />
               <button onClick={handleUrlLoad} disabled={!pdfUrl.trim()}>
